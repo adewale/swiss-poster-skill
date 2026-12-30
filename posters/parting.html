@@ -5,23 +5,21 @@
 <title>Parting — Emily Dickinson</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500&family=IBM+Plex+Serif:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500&family=IBM+Plex+Serif:wght@400&display=swap" rel="stylesheet">
 <style>
   /* Weltformat F4 — 1260 × 1800.
-     One move: the sheet is cut where the poem's stanza break falls. The title
-     is set once across that cut, so each half of the word is made of the
-     opposite field: the dark tops stand on the dark ground, the light feet
-     hang from the light one. The halves have slipped apart sideways. */
+     One axis, down the middle of the sheet: light to its left, dark to its
+     right. Nothing is centred on it; everything hangs from it, in pairs that
+     face each other across the same gutter. The two stanzas share baselines,
+     so line answers line (8 syllables face 8, 6 face 6) and the indents step
+     away from the axis on both sides. */
   :root {
     --stone-50:  #fafaf9;
     --stone-950: #0c0a09;
-    --red:       #C8102E;
+    --red:       #DA291C;
 
-    --cut:   860px;   /* y of the cut = the stanza break */
-    --size:  404px;   /* title size */
-    --mid:   0.55;    /* mid cap-height of Barlow Condensed, in em from the line top */
-    --slip:  88px;    /* sideways slip between the two halves */
-    --edge:  84px;    /* margin */
+    --gutter: 36px;   /* from the axis to the text, on each side */
+    --edge:   84px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -36,175 +34,137 @@
     width: 1260px;
     height: 1800px;
     overflow: hidden;
-    font-family: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
   }
 
-  /* ── The two fields. Each clips its own copy of the title. ── */
-  .field {
+  /* ── Two equal fields ── */
+  .field { position: absolute; top: 0; width: 50%; height: 100%; }
+  .light { left: 0;  background: var(--stone-50); }
+  .dark  { right: 0; background: var(--stone-950); }
+
+  /* ── A row is a pair: six columns ranged right to the axis, six ranged left from it ── */
+  .row {
     position: absolute;
     left: 0;
-    width: 100%;
-    overflow: hidden;
-  }
-  .light { top: 0; height: var(--cut); background: var(--stone-50); color: var(--stone-950); }
-  .dark  { top: var(--cut); height: calc(100% - var(--cut)); background: var(--stone-950); color: var(--stone-50); }
-
-  .word {
-    position: absolute;
-    z-index: 10;
-    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-weight: 700;
-    font-size: var(--size);
-    line-height: 1;
-    letter-spacing: -0.005em;
-    white-space: nowrap;
-    pointer-events: none;
-    user-select: none;
-  }
-  /* upper half: dark, cut off by the bottom edge of the light field */
-  .light .word { left: -20px; top: calc(var(--cut) - var(--size) * var(--mid)); color: var(--stone-950); }
-  /* lower half: light, cut off by the top edge of the dark field */
-  .dark .word  { left: calc(-20px + var(--slip)); top: calc(var(--size) * var(--mid) * -1); color: var(--stone-50); }
-
-  /* ── Construction grid ── */
-  .grid {
-    position: absolute;
+    right: 0;
     z-index: 30;
-    left: var(--edge);
-    right: var(--edge);
     display: grid;
     grid-template-columns: repeat(12, 1fr);
-    column-gap: 24px;
   }
+  .l { grid-column: 1 / span 6; text-align: right; padding-right: var(--gutter); color: var(--stone-950); }
+  .r { grid-column: 7 / span 6; text-align: left;  padding-left:  var(--gutter); color: var(--stone-50); }
+  .row > * { white-space: nowrap; }
+
+  /* ── Title ── */
+  .title {
+    top: var(--title-top);
+    font-weight: 300;
+    font-size: var(--title-size);
+    line-height: 1;
+    letter-spacing: var(--title-track);
+  }
+  .title .l { margin-right: calc(var(--title-track) * -1 + var(--t-bearing)); }
+  .title .r { margin-left: var(--i-bearing); }
+
+  /* ── Poet ── */
+  .poet {
+    font-weight: 300;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .poet .l { margin-right: -0.14em; }
 
   .label {
     font-size: 13px;
     font-weight: 500;
-    line-height: 1.7;
+    line-height: 22px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
   }
+  .label .l { margin-right: -0.16em; }
+  .label span { display: block; opacity: 0.7; }
 
-  /* ── Light field: poet, first stanza, the count ── */
-  .head { top: var(--edge); }
-  .poet {
-    grid-column: 1 / span 8;
-    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    font-weight: 600;
-    font-size: 44px;
-    line-height: 1;
-    letter-spacing: 0.035em;
-    text-transform: uppercase;
-  }
-  .dates { grid-column: 1 / span 8; margin-top: 14px; opacity: 0.7; }
-
-  .stanza {
+  /* ── Verse ── */
+  .verse {
     font-family: 'IBM Plex Serif', Georgia, serif;
     font-weight: 400;
-    font-size: 44px;
-    line-height: 62px;
-    letter-spacing: -0.005em;
+    font-size: 31.25px;
+    line-height: 48px;
   }
-  .stanza span { display: block; white-space: nowrap; }
-  .stanza .in { padding-left: 1em; }   /* the 1896 setting indents alternate lines */
-
-  .one { top: 348px; }
-  .one .stanza { grid-column: 1 / span 9; }
-
-  /* two events that befell, one not yet seen */
-  .count {
-    grid-column: 11 / span 2;
-    display: flex;
-    justify-content: flex-end;
-    gap: 22px;
-    padding-top: 10px;
+  .verse span { display: block; }
+  .verse .l .in { padding-right: 1em; }
+  .verse .r .in { padding-left: 1em; }
+  /* line-end punctuation hangs in the gutter so the words, not the marks, range on the axis */
+  .verse i { display: inline-block; width: 0; font-style: normal; }
+  .verse b { font-weight: 400; color: var(--red); }
+</style>
+<style>
+  /* positions */
+  :root {
+    --title-size: 231.5px;     /* PART is exactly as wide as the poem's first line */
+    --title-track: 0.02em;
+    --t-bearing: -0.0147em;    /* side bearings of T, I and D, cancelled so the ink */
+    --i-bearing: -0.0809em;    /* of every pair stands the same distance from the axis */
+    --title-top: 610.9px;
   }
-  .count div { width: 20px; }
-  .count i { display: block; height: 228px; background: var(--stone-950); }
-  .count .open i { background: none; border: 3px solid var(--red); }
-  .count b {
-    display: block;
-    margin-top: 12px;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-align: center;
-    white-space: nowrap;
-  }
-  .count .open b { color: var(--red); }
-
-  /* ── Dark field: second stanza, colophon ── */
-  .two { top: 264px; }
-  .two .stanza { grid-column: 4 / span 9; }
-
-  .colophon { bottom: var(--edge); align-items: end; }
-  .colophon .label span { opacity: 0.7; }
-  .colophon .label > * { display: block; }
-  .colophon .label strong { font-weight: 500; }
-  .src  { grid-column: 1 / span 6; }
-  .held { grid-column: 7 / span 6; text-align: right; }
+  .poet   { top: 78px; }
+  .poet .r { margin-left: -2.5px; }
+  .dates  { top: 136px; }
+  .verse  { top: 987.75px; }
+  .imprint { bottom: 78px; }
 </style>
 </head>
 <body>
 <main class="poster"
-      data-lineage="basel-hofmann-figure-ground"
-      data-reference="hofmann-figure-ground"
+      data-lineage="basel-ruder-typographic"
+      data-reference="ruder-typographic-function"
       data-genre="typographic-poem-sheet"
-      data-contrast="light-dark whole-severed large-small"
+      data-contrast="light-dark large-small"
       data-source="https://www.scottishpoetrylibrary.org.uk/poem/parting/">
 
-  <!-- Above the cut -->
-  <section class="field light">
-    <div class="word" aria-hidden="true">PARTING</div>
+  <div class="field light" aria-hidden="true"></div>
+  <div class="field dark" aria-hidden="true"></div>
 
-    <header class="grid head">
-      <p class="poet" data-critical="title">Emily Dickinson</p>
-      <p class="label dates" data-source="poet">1830–1886 &nbsp;·&nbsp; Amherst, Massachusetts</p>
-    </header>
+  <p class="row poet" data-critical="title" aria-label="Emily Dickinson">
+    <span class="l">Emily</span><span class="r">Dickinson</span>
+  </p>
+  <p class="row label dates" data-source="poet">
+    <span class="l">Amherst &nbsp;·&nbsp; 1830</span><span class="r">1886 &nbsp;·&nbsp; Amherst</span>
+  </p>
 
-    <div class="grid one">
-      <p class="stanza" data-critical="body" data-beat="stanza-1">
-        <span>My life closed twice before its close;</span>
-        <span class="in">It yet remains to see</span>
-        <span>If Immortality unveil</span>
-        <span class="in">A third event to me,</span>
-      </p>
-      <div class="count" aria-hidden="true"
-           data-encoding="events counted in the poem → bars; befallen → solid; not yet seen → open"
-           data-variable="event">
-        <div><i></i><b>I</b></div>
-        <div><i></i><b>II</b></div>
-        <div class="open"><i></i><b>III</b></div>
-      </div>
-    </div>
-  </section>
+  <h1 class="row title" data-critical="title" aria-label="Parting">
+    <span class="l">PART</span><span class="r">ING</span>
+  </h1>
 
-  <!-- Below the cut -->
-  <section class="field dark">
-    <div class="word" aria-hidden="true">PARTING</div>
+  <div class="row verse" data-encoding="stanza 1 | stanza 2 → facing columns on shared baselines; line n faces line n+4">
+    <p class="l" data-critical="body" data-beat="stanza-1">
+      <span>My life closed twice before its close<i>;</i></span>
+      <span class="in">It yet remains to see</span>
+      <span>If Immortality unveil</span>
+      <span class="in">A <b>third</b> event to me<i>,</i></span>
+    </p>
+    <p class="r" data-critical="body" data-beat="stanza-2">
+      <span>So huge, so hopeless to conceive,</span>
+      <span class="in">As these that twice befell.</span>
+      <span>Parting is all we know of heaven,</span>
+      <span class="in">And all we need of hell.</span>
+    </p>
+  </div>
 
-    <div class="grid two">
-      <p class="stanza" data-critical="body" data-beat="stanza-2">
-        <span>So huge, so hopeless to conceive,</span>
-        <span class="in">As these that twice befell.</span>
-        <span>Parting is all we know of heaven,</span>
-        <span class="in">And all we need of hell.</span>
-      </p>
-    </div>
-
-    <footer class="grid colophon">
-      <p class="label src" data-source="edition">
-        <strong data-critical="title">Parting</strong>
-        <span>Poems, Third Series &nbsp;·&nbsp; I. Life, XIII</span>
-        <span>Edited by Mabel Loomis Todd</span>
-        <span>Roberts Brothers, Boston, 1896</span>
-      </p>
-      <p class="label held" data-source="library">
-        <span>Scottish Poetry Library</span>
-        <span>scottishpoetrylibrary.org.uk/poem/parting</span>
-      </p>
-    </footer>
-  </section>
+  <div class="row label imprint" data-source="edition">
+    <p class="l">
+      <span>Poems, Third Series</span>
+      <span>Edited by Mabel Loomis Todd</span>
+      <span>Scottish Poetry Library</span>
+    </p>
+    <p class="r">
+      <span>I. Life, XIII</span>
+      <span>Roberts Brothers, Boston, 1896</span>
+      <span>scottishpoetrylibrary.org.uk/poem/parting</span>
+    </p>
+  </div>
 
 </main>
 </body>
