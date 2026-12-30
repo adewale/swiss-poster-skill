@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parting — Emily Dickinson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500&family=IBM+Plex+Serif:wght@400&display=swap" rel="stylesheet">
+<style>
+  /* Weltformat F4 — 1260 × 1800.
+     One move: the sheet is cut where the poem's stanza break falls. The title
+     is set once across that cut, so each half of the word is made of the
+     opposite field: the dark tops stand on the dark ground, the light feet
+     hang from the light one. The halves have slipped apart sideways. */
+  :root {
+    --stone-50:  #fafaf9;
+    --stone-950: #0c0a09;
+    --red:       #C8102E;
+
+    --cut:   860px;   /* y of the cut = the stanza break */
+    --size:  404px;   /* title size */
+    --mid:   0.55;    /* mid cap-height of Barlow Condensed, in em from the line top */
+    --slip:  88px;    /* sideways slip between the two halves */
+    --edge:  84px;    /* margin */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1260px;
+    height: 1800px;
+    background: var(--stone-50);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .poster {
+    position: relative;
+    width: 1260px;
+    height: 1800px;
+    overflow: hidden;
+    font-family: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  /* ── The two fields. Each clips its own copy of the title. ── */
+  .field {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+  .light { top: 0; height: var(--cut); background: var(--stone-50); color: var(--stone-950); }
+  .dark  { top: var(--cut); height: calc(100% - var(--cut)); background: var(--stone-950); color: var(--stone-50); }
+
+  .word {
+    position: absolute;
+    z-index: 10;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 700;
+    font-size: var(--size);
+    line-height: 1;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+  /* upper half: dark, cut off by the bottom edge of the light field */
+  .light .word { left: -20px; top: calc(var(--cut) - var(--size) * var(--mid)); color: var(--stone-950); }
+  /* lower half: light, cut off by the top edge of the dark field */
+  .dark .word  { left: calc(-20px + var(--slip)); top: calc(var(--size) * var(--mid) * -1); color: var(--stone-50); }
+
+  /* ── Construction grid ── */
+  .grid {
+    position: absolute;
+    z-index: 30;
+    left: var(--edge);
+    right: var(--edge);
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: 24px;
+  }
+
+  .label {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.7;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* ── Light field: poet, first stanza, the count ── */
+  .head { top: var(--edge); }
+  .poet {
+    grid-column: 1 / span 8;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+  }
+  .dates { grid-column: 1 / span 8; margin-top: 14px; opacity: 0.7; }
+
+  .stanza {
+    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-weight: 400;
+    font-size: 44px;
+    line-height: 62px;
+    letter-spacing: -0.005em;
+  }
+  .stanza span { display: block; white-space: nowrap; }
+  .stanza .in { padding-left: 1em; }   /* the 1896 setting indents alternate lines */
+
+  .one { top: 348px; }
+  .one .stanza { grid-column: 1 / span 9; }
+
+  /* two events that befell, one not yet seen */
+  .count {
+    grid-column: 11 / span 2;
+    display: flex;
+    justify-content: flex-end;
+    gap: 22px;
+    padding-top: 10px;
+  }
+  .count div { width: 20px; }
+  .count i { display: block; height: 228px; background: var(--stone-950); }
+  .count .open i { background: none; border: 3px solid var(--red); }
+  .count b {
+    display: block;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .count .open b { color: var(--red); }
+
+  /* ── Dark field: second stanza, colophon ── */
+  .two { top: 264px; }
+  .two .stanza { grid-column: 4 / span 9; }
+
+  .colophon { bottom: var(--edge); align-items: end; }
+  .colophon .label span { opacity: 0.7; }
+  .colophon .label > * { display: block; }
+  .colophon .label strong { font-weight: 500; }
+  .src  { grid-column: 1 / span 6; }
+  .held { grid-column: 7 / span 6; text-align: right; }
+</style>
+</head>
+<body>
+<main class="poster"
+      data-lineage="basel-hofmann-figure-ground"
+      data-reference="hofmann-figure-ground"
+      data-genre="typographic-poem-sheet"
+      data-contrast="light-dark whole-severed large-small"
+      data-source="https://www.scottishpoetrylibrary.org.uk/poem/parting/">
+
+  <!-- Above the cut -->
+  <section class="field light">
+    <div class="word" aria-hidden="true">PARTING</div>
+
+    <header class="grid head">
+      <p class="poet" data-critical="title">Emily Dickinson</p>
+      <p class="label dates" data-source="poet">1830–1886 &nbsp;·&nbsp; Amherst, Massachusetts</p>
+    </header>
+
+    <div class="grid one">
+      <p class="stanza" data-critical="body" data-beat="stanza-1">
+        <span>My life closed twice before its close;</span>
+        <span class="in">It yet remains to see</span>
+        <span>If Immortality unveil</span>
+        <span class="in">A third event to me,</span>
+      </p>
+      <div class="count" aria-hidden="true"
+           data-encoding="events counted in the poem → bars; befallen → solid; not yet seen → open"
+           data-variable="event">
+        <div><i></i><b>I</b></div>
+        <div><i></i><b>II</b></div>
+        <div class="open"><i></i><b>III</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Below the cut -->
+  <section class="field dark">
+    <div class="word" aria-hidden="true">PARTING</div>
+
+    <div class="grid two">
+      <p class="stanza" data-critical="body" data-beat="stanza-2">
+        <span>So huge, so hopeless to conceive,</span>
+        <span class="in">As these that twice befell.</span>
+        <span>Parting is all we know of heaven,</span>
+        <span class="in">And all we need of hell.</span>
+      </p>
+    </div>
+
+    <footer class="grid colophon">
+      <p class="label src" data-source="edition">
+        <strong data-critical="title">Parting</strong>
+        <span>Poems, Third Series &nbsp;·&nbsp; I. Life, XIII</span>
+        <span>Edited by Mabel Loomis Todd</span>
+        <span>Roberts Brothers, Boston, 1896</span>
+      </p>
+      <p class="label held" data-source="library">
+        <span>Scottish Poetry Library</span>
+        <span>scottishpoetrylibrary.org.uk/poem/parting</span>
+      </p>
+    </footer>
+  </section>
+
+</main>
+</body>
+</html>
