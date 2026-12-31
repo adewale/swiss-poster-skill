@@ -23,7 +23,7 @@ jobs:
       # cases are a manual check (evals/shared-harness.md, "Oracle self-tests").
       - name: Oracle self-tests (text oracles; Chrome cases skipped)
         run: python3 evals/oracles/selftest/run_selftests.py --skip-chrome
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       # Manifest shape, regex compilation, prompt leakage, ablation targets and audit
       # blockers, with the harness version pinned. A few seconds.
       - name: Validate shared benchmark manifest (skill-eval-harness 0.6.0)
