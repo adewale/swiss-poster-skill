@@ -20,7 +20,7 @@
     --red:       #C8102E;
     --r:         600px;
     --size:      299.1px;   /* title: its two halves together span the sheet edge to edge */
-    --slip:      65.2px;    /* the same share of the type size as in the first version */
+    --slip:      -65.2px;   /* the same share of the type size as in the first version; negative moves the upper half right */
     --nudge:     0px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -80,7 +80,7 @@
   /* ── Title ──
      Sliced along the horizon, which runs through the middle of its cap height,
      and slipped the same distance either side of the vertical axis, so the
-     upper half starts on the left edge of the sheet and the lower half ends on
+     lower half starts on the left edge of the sheet and the upper half ends on
      the right edge.
      The word crosses every part of the figure, so its ink takes whichever of
      the three colours the ground does not leave free. Each half runs the cycle
