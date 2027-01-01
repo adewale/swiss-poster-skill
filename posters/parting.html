@@ -95,11 +95,10 @@
   .half.lower > .zone { top: -900px; }
   .zone.in-heaven { clip-path: circle(600px at 630px 600px); }
   .zone.in-hell   { clip-path: circle(600px at 630px 1200px); }
-  /* in one circle but not the other */
-  .zone.in-one { clip-path: path(evenodd, "M30 600a600 600 0 1 0 1200 0a600 600 0 1 0-1200 0Z M30 1200a600 600 0 1 0 1200 0a600 600 0 1 0-1200 0Z"); }
-  /* outside the circle on this side of the horizon */
-  .upper > .zone.outside { clip-path: path(evenodd, "M0 0H1260V1800H0Z M30 600a600 600 0 1 0 1200 0a600 600 0 1 0-1200 0Z"); }
-  .lower > .zone.outside { clip-path: path(evenodd, "M0 0H1260V1800H0Z M30 1200a600 600 0 1 0 1200 0a600 600 0 1 0-1200 0Z"); }
+  .zone.out-heaven { -webkit-mask-image: radial-gradient(circle at 630px 600px, transparent 599.5px, #000 600.5px);
+                             mask-image: radial-gradient(circle at 630px 600px, transparent 599.5px, #000 600.5px); }
+  .zone.out-hell   { -webkit-mask-image: radial-gradient(circle at 630px 1200px, transparent 599.5px, #000 600.5px);
+                             mask-image: radial-gradient(circle at 630px 1200px, transparent 599.5px, #000 600.5px); }
 
   .title {
     position: absolute;
@@ -116,12 +115,12 @@
   }
   .upper .title { transform: translateX(calc(var(--slip) / -2)); }
   .lower .title { transform: translateX(calc(var(--slip) / 2)); }
-  .upper .outside .title { color: var(--stone-50); }
-  .upper .in-one  .title { color: var(--red); }
-  .upper .in-hell .title { color: var(--stone-950); }
-  .lower .outside .title { color: var(--stone-950); }
-  .lower .in-one  .title { color: var(--red); }
-  .lower .in-hell .title { color: var(--stone-50); }
+  .upper .lens .title   { color: var(--stone-950); }
+  .upper .circle .title { color: var(--red); }
+  .upper .ground .title { color: var(--stone-50); }
+  .lower .lens .title   { color: var(--stone-50); }
+  .lower .circle .title { color: var(--red); }
+  .lower .ground .title { color: var(--stone-950); }
 
   /* ── Credits: small text in two opposite corners of the ground, set the
         same 30px from the sheet's edges as the circles stand from its sides ── */
@@ -177,14 +176,14 @@
   </div>
 
   <div class="half upper">
-    <div class="zone in-heaven"><div class="zone in-hell"><h1 class="title" data-critical="title">PARTING</h1></div></div>
-    <div class="zone in-one" aria-hidden="true"><div class="title">PARTING</div></div>
-    <div class="zone outside" aria-hidden="true"><div class="title">PARTING</div></div>
+    <div class="zone in-heaven"><div class="zone in-hell lens"><h1 class="title" data-critical="title">PARTING</h1></div></div>
+    <div class="zone in-heaven" aria-hidden="true"><div class="zone out-hell circle"><div class="title">PARTING</div></div></div>
+    <div class="zone out-heaven ground" aria-hidden="true"><div class="title">PARTING</div></div>
   </div>
   <div class="half lower" aria-hidden="true">
-    <div class="zone in-heaven"><div class="zone in-hell"><div class="title">PARTING</div></div></div>
-    <div class="zone in-one"><div class="title">PARTING</div></div>
-    <div class="zone outside"><div class="title">PARTING</div></div>
+    <div class="zone in-heaven"><div class="zone in-hell lens"><div class="title">PARTING</div></div></div>
+    <div class="zone in-hell"><div class="zone out-heaven circle"><div class="title">PARTING</div></div></div>
+    <div class="zone out-hell ground"><div class="title">PARTING</div></div>
   </div>
 
   <p class="corner before" data-source="poet">
