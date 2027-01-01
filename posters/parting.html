@@ -19,9 +19,9 @@
     --stone-950: #0c0a09;
     --red:       #C8102E;
     --r:         600px;
-    --slip:      42px;      /* the same share of the type size as in the first version */
-    --title-top: 805px;
-    --title-nudge: 0px;
+    --size:      299.1px;   /* title: its two halves together span the sheet edge to edge */
+    --slip:      65.2px;    /* the same share of the type size as in the first version */
+    --nudge:     0px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -77,30 +77,51 @@
   .on-light { color: var(--stone-950); }
   .on-dark { color: var(--stone-50); }
 
-  /* The title is set twice and sliced along the horizon, which runs through
-     the middle of its cap height: the upper half dark, the lower half light,
-     slipped the same distance either side of the vertical axis. It is heavy
-     because half a thin letter stops reading as a letter. */
+  /* ── Title ──
+     Sliced along the horizon, which runs through the middle of its cap height,
+     and slipped the same distance either side of the vertical axis, so the
+     upper half starts on the left edge of the sheet and the lower half ends on
+     the right edge.
+     The word crosses every part of the figure, so its ink takes whichever of
+     the three colours the ground does not leave free. Each half runs the cycle
+     the opposite way:
+       upper half   on red → black   on light → red   on dark → light
+       lower half   on red → light   on dark → red    on light → black  */
+  .half { position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden; z-index: 20; }
+  .half.upper { top: 0; }
+  .half.lower { top: 50%; }
+  /* a zone is the whole sheet, clipped to one part of the figure */
+  .zone { position: absolute; left: 0; top: 0; width: 1260px; height: 1800px; }
+  .half.lower > .zone { top: -900px; }
+  .zone.in-heaven { clip-path: circle(600px at 630px 600px); }
+  .zone.in-hell   { clip-path: circle(600px at 630px 1200px); }
+  /* in one circle but not the other */
+  .zone.in-one { clip-path: path(evenodd, "M30 600a600 600 0 1 0 1200 0a600 600 0 1 0-1200 0Z M30 1200a600 600 0 1 0 1200 0a600 600 0 1 0-1200 0Z"); }
+  /* outside the circle on this side of the horizon */
+  .upper > .zone.outside { clip-path: path(evenodd, "M0 0H1260V1800H0Z M30 600a600 600 0 1 0 1200 0a600 600 0 1 0-1200 0Z"); }
+  .lower > .zone.outside { clip-path: path(evenodd, "M0 0H1260V1800H0Z M30 1200a600 600 0 1 0 1200 0a600 600 0 1 0-1200 0Z"); }
+
   .title {
-    top: var(--title-top);
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(900px - var(--size) / 2);     /* Hanken's cap height is centred in its line box */
+    text-align: center;
+    white-space: nowrap;
     font-weight: 800;
-    font-size: 190px;
+    font-size: var(--size);
     line-height: 1;
     letter-spacing: 0.01em;
-    text-indent: var(--title-nudge);
+    text-indent: var(--nudge);
   }
-  .title.upper {
-    color: var(--stone-950);
-    clip-path: inset(0 0 calc(190px - (900px - var(--title-top))) 0);
-    transform: translateX(calc(var(--slip) / -2));
-  }
-  .title.lower {
-    color: var(--stone-50);
-    clip-path: inset(calc(900px - var(--title-top)) 0 0 0);
-    transform: translateX(calc(var(--slip) / 2));
-    pointer-events: none;
-    user-select: none;
-  }
+  .upper .title { transform: translateX(calc(var(--slip) / -2)); }
+  .lower .title { transform: translateX(calc(var(--slip) / 2)); }
+  .upper .outside .title { color: var(--stone-50); }
+  .upper .in-one  .title { color: var(--red); }
+  .upper .in-hell .title { color: var(--stone-950); }
+  .lower .outside .title { color: var(--stone-950); }
+  .lower .in-one  .title { color: var(--red); }
+  .lower .in-hell .title { color: var(--stone-50); }
 
   /* ── Credits: small text in two opposite corners of the ground, set the
         same 30px from the sheet's edges as the circles stand from its sides ── */
@@ -155,8 +176,16 @@
     <div class="disc heaven"><div class="part"></div></div>
   </div>
 
-  <h1 class="row title upper" data-critical="title"><span>PARTING</span></h1>
-  <div class="row title lower" aria-hidden="true"><span>PARTING</span></div>
+  <div class="half upper">
+    <div class="zone in-heaven"><div class="zone in-hell"><h1 class="title" data-critical="title">PARTING</h1></div></div>
+    <div class="zone in-one" aria-hidden="true"><div class="title">PARTING</div></div>
+    <div class="zone outside" aria-hidden="true"><div class="title">PARTING</div></div>
+  </div>
+  <div class="half lower" aria-hidden="true">
+    <div class="zone in-heaven"><div class="zone in-hell"><div class="title">PARTING</div></div></div>
+    <div class="zone in-one"><div class="title">PARTING</div></div>
+    <div class="zone outside"><div class="title">PARTING</div></div>
+  </div>
 
   <p class="corner before" data-source="poet">
     <strong data-critical="title">Emily Dickinson</strong>
