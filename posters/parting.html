@@ -8,24 +8,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500&family=IBM+Plex+Serif:wght@400&display=swap" rel="stylesheet">
 <style>
   /* Weltformat F4 — 1260 × 1800.
-     One axis, down the middle of the sheet: light to its left, dark to its
-     right. Nothing is centred on it; everything hangs from it, in pairs that
-     face each other across the same gutter. The two stanzas share baselines,
-     so line answers line (8 syllables face 8, 6 face 6) and the indents step
-     away from the axis on both sides. */
+     "Parting is all we know of heaven, / And all we need of hell."
+     Two circles of radius 600, one light and one dark, each passing through
+     the other's centre. Stacked, they are exactly as tall as the sheet. The
+     part they share is the parting, and it is the only colour. The ground
+     behind each circle takes the other's tone, so the lower half of the sheet
+     is the upper half reflected with black and white exchanged. */
   :root {
     --stone-50:  #fafaf9;
     --stone-950: #0c0a09;
-    --red:       #DA291C;
-
-    --gutter: 36px;   /* from the axis to the text, on each side */
-    --edge:   84px;
+    --red:       #C8102E;
+    --r:         600px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 1260px;
     height: 1800px;
-    background: var(--stone-50);
+    background: var(--stone-950);
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
   }
@@ -37,12 +36,32 @@
     font-family: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
   }
 
-  /* ── Two equal fields ── */
-  .field { position: absolute; top: 0; width: 50%; height: 100%; }
-  .light { left: 0;  background: var(--stone-50); }
-  .dark  { right: 0; background: var(--stone-950); }
+  /* ── Figure ── */
+  .ground { position: absolute; left: 0; width: 100%; height: 50%; }
+  .ground.upper { top: 0;   background: var(--stone-950); }
+  .ground.lower { top: 50%; background: var(--stone-50); }
 
-  /* ── A row is a pair: six columns ranged right to the axis, six ranged left from it ── */
+  .disc {
+    position: absolute;
+    left: calc(50% - var(--r));
+    width: calc(var(--r) * 2);
+    height: calc(var(--r) * 2);
+    border-radius: 50%;
+  }
+  .disc.hell   { top: var(--r); background: var(--stone-950); }
+  .disc.heaven { top: 0; background: var(--stone-50); overflow: hidden; }
+  /* the part of the lower circle that lies inside the upper one */
+  .disc.heaven .part {
+    position: absolute;
+    left: 0;
+    top: var(--r);
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--red);
+  }
+
+  /* ── Type: every line is centred on the vertical axis ── */
   .row {
     position: absolute;
     left: 0;
@@ -51,120 +70,100 @@
     display: grid;
     grid-template-columns: repeat(12, 1fr);
   }
-  .l { grid-column: 1 / span 6; text-align: right; padding-right: var(--gutter); color: var(--stone-950); }
-  .r { grid-column: 7 / span 6; text-align: left;  padding-left:  var(--gutter); color: var(--stone-50); }
-  .row > * { white-space: nowrap; }
+  .row > * { grid-column: 1 / -1; text-align: center; white-space: nowrap; }
+  .on-light { color: var(--stone-950); }
+  .on-dark, .on-red { color: var(--stone-50); }
 
-  /* ── Title ── */
   .title {
-    top: var(--title-top);
     font-weight: 300;
-    font-size: var(--title-size);
+    font-size: 200px;
     line-height: 1;
-    letter-spacing: var(--title-track);
+    letter-spacing: 0.04em;
+    text-indent: 0.04em;      /* cancels the trailing space so the ink is centred */
   }
-  .title .l { margin-right: calc(var(--title-track) * -1 + var(--t-bearing)); }
-  .title .r { margin-left: var(--i-bearing); }
-
-  /* ── Poet ── */
-  .poet {
+  .big {
     font-weight: 300;
     font-size: 40px;
     line-height: 1;
     letter-spacing: 0.14em;
+    text-indent: 0.14em;
     text-transform: uppercase;
   }
-  .poet .l { margin-right: -0.14em; }
-
   .label {
     font-size: 13px;
     font-weight: 500;
     line-height: 22px;
     letter-spacing: 0.16em;
+    text-indent: 0.16em;
     text-transform: uppercase;
   }
-  .label .l { margin-right: -0.16em; }
   .label span { display: block; opacity: 0.7; }
 
-  /* ── Verse ── */
   .verse {
     font-family: 'IBM Plex Serif', Georgia, serif;
     font-weight: 400;
-    font-size: 31.25px;
-    line-height: 48px;
+    font-size: 44px;
+    line-height: 62px;
   }
   .verse span { display: block; }
-  .verse .l .in { padding-right: 1em; }
-  .verse .r .in { padding-left: 1em; }
-  /* line-end punctuation hangs in the gutter so the words, not the marks, range on the axis */
-  .verse i { display: inline-block; width: 0; font-style: normal; }
-  .verse b { font-weight: 400; color: var(--red); }
+  /* line-end punctuation takes no width, so the words are centred and the marks hang */
+  .verse i { display: inline-block; width: 0; font-style: normal; text-align: left; }
 </style>
 <style>
-  /* positions */
-  :root {
-    --title-size: 231.5px;     /* PART is exactly as wide as the poem's first line */
-    --title-track: 0.02em;
-    --t-bearing: -0.0147em;    /* side bearings of T, I and D, cancelled so the ink */
-    --i-bearing: -0.0809em;    /* of every pair stands the same distance from the axis */
-    --title-top: 610.9px;
-  }
-  .poet   { top: 78px; }
-  .poet .r { margin-left: -2.5px; }
-  .dates  { top: 136px; }
-  .verse  { top: 987.75px; }
-  .imprint { bottom: 78px; }
+  /* vertical positions; each one below the horizon mirrors one above it */
+  .poet     { top: 90.5px; }      /* cap line 96 below the top edge */
+  .born     { top: 150.5px; }
+  .one      { top: 269px; }       /* last baseline 400 above the horizon */
+  .title    { top: 800.8px; text-indent: calc(0.04em - 2.4px); }   /* cap height centred on the horizon */
+  .two      { top: 1286px; }      /* first cap line 400 below the horizon */
+  .edition  { bottom: 150.5px; }
+  .book     { bottom: 90.5px; }   /* baseline 96 above the bottom edge */
 </style>
 </head>
 <body>
 <main class="poster"
-      data-lineage="basel-ruder-typographic"
-      data-reference="ruder-typographic-function"
+      data-lineage="basel-hofmann-figure-ground"
+      data-reference="hofmann-figure-ground"
       data-genre="typographic-poem-sheet"
+      data-palette="two-tones-one-ink"
       data-contrast="light-dark large-small"
       data-source="https://www.scottishpoetrylibrary.org.uk/poem/parting/">
 
-  <div class="field light" aria-hidden="true"></div>
-  <div class="field dark" aria-hidden="true"></div>
-
-  <h1 class="row title" data-critical="title" aria-label="Parting">
-    <span class="l">PART</span><span class="r">ING</span>
-  </h1>
-
-  <p class="row poet" data-critical="title" aria-label="Emily Dickinson">
-    <span class="l">Emily</span><span class="r">Dickinson</span>
-  </p>
-  <p class="row label dates" data-source="poet">
-    <span class="l">Amherst &nbsp;·&nbsp; 1830</span><span class="r">1886 &nbsp;·&nbsp; Amherst</span>
-  </p>
-
-  <div class="row verse" data-encoding="stanza 1 | stanza 2 → facing columns on shared baselines; line n faces line n+4">
-    <p class="l" data-critical="body" data-beat="stanza-1">
-      <span>My life closed twice before its close<i>;</i></span>
-      <span class="in">It yet remains to see</span>
-      <span>If Immortality unveil</span>
-      <span class="in">A <b>third</b> event to me<i>,</i></span>
-    </p>
-    <p class="r" data-critical="body" data-beat="stanza-2">
-      <span>So huge, so hopeless to conceive,</span>
-      <span class="in">As these that twice befell.</span>
-      <span>Parting is all we know of heaven,</span>
-      <span class="in">And all we need of hell.</span>
-    </p>
+  <div aria-hidden="true"
+       data-encoding="heaven → light circle; hell → dark circle; parting → the part common to both">
+    <div class="ground upper"></div>
+    <div class="ground lower"></div>
+    <div class="disc hell"></div>
+    <div class="disc heaven"><div class="part"></div></div>
   </div>
 
-  <div class="row label imprint" data-source="edition">
-    <p class="l">
-      <span>Poems, Third Series</span>
-      <span>Edited by Mabel Loomis Todd</span>
-      <span>Scottish Poetry Library</span>
-    </p>
-    <p class="r">
-      <span>I. Life, XIII</span>
-      <span>Roberts Brothers, Boston, 1896</span>
-      <span>scottishpoetrylibrary.org.uk/poem/parting</span>
-    </p>
-  </div>
+  <h1 class="row title on-red" data-critical="title"><span>PARTING</span></h1>
+
+  <p class="row big poet on-light" data-critical="title"><span>Emily Dickinson</span></p>
+  <p class="row label born on-light" data-source="poet">
+    <span>1830–1886</span>
+    <span>Amherst, Massachusetts</span>
+  </p>
+
+  <p class="row verse one on-light" data-critical="body" data-beat="stanza-1">
+    <span>My life closed twice before its close<i>;</i></span>
+    <span>It yet remains to see</span>
+    <span>If Immortality unveil</span>
+    <span>A third event to me<i>,</i></span>
+  </p>
+
+  <p class="row verse two on-dark" data-critical="body" data-beat="stanza-2">
+    <span>So huge, so hopeless to conceive<i>,</i></span>
+    <span>As these that twice befell<i>.</i></span>
+    <span>Parting is all we know of heaven<i>,</i></span>
+    <span>And all we need of hell<i>.</i></span>
+  </p>
+
+  <p class="row label edition on-dark" data-source="edition">
+    <span>scottishpoetrylibrary.org.uk/poem/parting</span>
+    <span>I. Life, XIII &nbsp;·&nbsp; Roberts Brothers, Boston, 1896</span>
+  </p>
+  <p class="row big book on-dark" data-source="edition"><span>Poems, Third Series</span></p>
 
 </main>
 </body>
