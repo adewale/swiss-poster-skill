@@ -16,6 +16,7 @@ const POSTERS = [
   { html: 'flux-review.html',                     png: 'flux-review.png' },
   { html: 'flux-signposts.html',                  png: 'flux-signposts.png' },
   { html: 'parting.html',                         png: 'parting.png' },
+  { html: 'the-second-coming.html',               png: 'the-second-coming.png' },
 ];
 
 const ONLY = process.argv[2]; // optional: render a single html file by name
