@@ -81,29 +81,31 @@
     letter-spacing: 0.04em;
     text-indent: 0.04em;      /* cancels the trailing space so the ink is centred */
   }
-  .big {
-    font-weight: 300;
-    font-size: 40px;
-    line-height: 1;
-    letter-spacing: 0.14em;
-    text-indent: 0.14em;
-    text-transform: uppercase;
-  }
-  .label {
-    font-size: 13px;
+  /* ── Credits: small text in two opposite corners of the ground, set the
+        same 30px from the sheet's edges as the circles stand from its sides ── */
+  .corner {
+    position: absolute;
+    z-index: 30;
+    font-size: 12px;
     font-weight: 500;
-    line-height: 22px;
-    letter-spacing: 0.16em;
-    text-indent: 0.16em;
+    line-height: 20px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    white-space: nowrap;
   }
-  .label span { display: block; opacity: 0.7; }
+  .corner span { display: block; opacity: 0.7; }
+  .corner strong { display: block; font-weight: 500; }
+  .corner.before { left: 30px; top: 24.2px; color: var(--stone-50); }
+  .corner.after  { right: 30px; bottom: 24.2px; color: var(--stone-950); text-align: right; }
+  .corner.after > * { margin-right: -0.14em; }
+  /* an address is lower case; set closer, it also stays clear of the circle */
+  .corner.after .url { text-transform: none; letter-spacing: 0.04em; margin-right: -0.04em; }
 
   .verse {
     font-family: 'IBM Plex Serif', Georgia, serif;
     font-weight: 400;
-    font-size: 44px;
-    line-height: 62px;
+    font-size: 54px;
+    line-height: 76px;
   }
   .verse span { display: block; }
   /* line-end punctuation takes no width, so the words are centred and the marks hang */
@@ -111,13 +113,9 @@
 </style>
 <style>
   /* vertical positions; each one below the horizon mirrors one above it */
-  .poet     { top: 90.5px; }      /* cap line 96 below the top edge */
-  .born     { top: 150.5px; }
-  .one      { top: 269px; }       /* last baseline 400 above the horizon */
+  .one      { top: 227.75px; }    /* last baseline 386 above the horizon */
   .title    { top: 800.8px; text-indent: calc(0.04em - 2.4px); }   /* cap height centred on the horizon */
-  .two      { top: 1286px; }      /* first cap line 400 below the horizon */
-  .edition  { bottom: 150.5px; }
-  .book     { bottom: 90.5px; }   /* baseline 96 above the bottom edge */
+  .two      { top: 1265.45px; }   /* first cap line 386 below the horizon */
 </style>
 </head>
 <body>
@@ -139,10 +137,10 @@
 
   <h1 class="row title on-red" data-critical="title"><span>PARTING</span></h1>
 
-  <p class="row big poet on-light" data-critical="title"><span>Emily Dickinson</span></p>
-  <p class="row label born on-light" data-source="poet">
-    <span>1830–1886</span>
+  <p class="corner before" data-source="poet">
+    <strong data-critical="title">Emily Dickinson</strong>
     <span>Amherst, Massachusetts</span>
+    <span>1830–1886</span>
   </p>
 
   <p class="row verse one on-light" data-critical="body" data-beat="stanza-1">
@@ -159,11 +157,12 @@
     <span>And all we need of hell<i>.</i></span>
   </p>
 
-  <p class="row label edition on-dark" data-source="edition">
-    <span>scottishpoetrylibrary.org.uk/poem/parting</span>
-    <span>I. Life, XIII &nbsp;·&nbsp; Roberts Brothers, Boston, 1896</span>
+  <p class="corner after" data-source="edition">
+    <strong>Poems, Third Series</strong>
+    <span>I. Life, XIII</span>
+    <span>Roberts Brothers, Boston, 1896</span>
+    <span class="url">scottishpoetrylibrary.org.uk/poem/parting</span>
   </p>
-  <p class="row big book on-dark" data-source="edition"><span>Poems, Third Series</span></p>
 
 </main>
 </body>
