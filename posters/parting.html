@@ -5,7 +5,7 @@
 <title>Parting — Emily Dickinson</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500&family=IBM+Plex+Serif:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700;800&family=IBM+Plex+Serif:wght@400&display=swap" rel="stylesheet">
 <style>
   /* Weltformat F4 — 1260 × 1800.
      "Parting is all we know of heaven, / And all we need of hell."
@@ -19,6 +19,9 @@
     --stone-950: #0c0a09;
     --red:       #C8102E;
     --r:         600px;
+    --slip:      42px;      /* the same share of the type size as in the first version */
+    --title-top: 805px;
+    --title-nudge: 0px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -72,15 +75,33 @@
   }
   .row > * { grid-column: 1 / -1; text-align: center; white-space: nowrap; }
   .on-light { color: var(--stone-950); }
-  .on-dark, .on-red { color: var(--stone-50); }
+  .on-dark { color: var(--stone-50); }
 
+  /* The title is set twice and sliced along the horizon, which runs through
+     the middle of its cap height: the upper half dark, the lower half light,
+     slipped the same distance either side of the vertical axis. It is heavy
+     because half a thin letter stops reading as a letter. */
   .title {
-    font-weight: 300;
-    font-size: 200px;
+    top: var(--title-top);
+    font-weight: 800;
+    font-size: 190px;
     line-height: 1;
-    letter-spacing: 0.04em;
-    text-indent: 0.04em;      /* cancels the trailing space so the ink is centred */
+    letter-spacing: 0.01em;
+    text-indent: var(--title-nudge);
   }
+  .title.upper {
+    color: var(--stone-950);
+    clip-path: inset(0 0 calc(190px - (900px - var(--title-top))) 0);
+    transform: translateX(calc(var(--slip) / -2));
+  }
+  .title.lower {
+    color: var(--stone-50);
+    clip-path: inset(calc(900px - var(--title-top)) 0 0 0);
+    transform: translateX(calc(var(--slip) / 2));
+    pointer-events: none;
+    user-select: none;
+  }
+
   /* ── Credits: small text in two opposite corners of the ground, set the
         same 30px from the sheet's edges as the circles stand from its sides ── */
   .corner {
@@ -114,7 +135,6 @@
 <style>
   /* vertical positions; each one below the horizon mirrors one above it */
   .one      { top: 227.75px; }    /* last baseline 386 above the horizon */
-  .title    { top: 800.8px; text-indent: calc(0.04em - 2.4px); }   /* cap height centred on the horizon */
   .two      { top: 1265.45px; }   /* first cap line 386 below the horizon */
 </style>
 </head>
@@ -135,7 +155,8 @@
     <div class="disc heaven"><div class="part"></div></div>
   </div>
 
-  <h1 class="row title on-red" data-critical="title"><span>PARTING</span></h1>
+  <h1 class="row title upper" data-critical="title"><span>PARTING</span></h1>
+  <div class="row title lower" aria-hidden="true"><span>PARTING</span></div>
 
   <p class="corner before" data-source="poet">
     <strong data-critical="title">Emily Dickinson</strong>
