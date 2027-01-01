@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parting — Emily Dickinson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700;800&family=IBM+Plex+Serif:wght@400&display=swap" rel="stylesheet">
+<style>
+  /* Weltformat F4 — 1260 × 1800.
+     "Parting is all we know of heaven, / And all we need of hell."
+     Two circles of radius 600, one light and one dark, each passing through
+     the other's centre. Stacked, they are exactly as tall as the sheet. The
+     part they share is the parting, and it is the only colour. The ground
+     behind each circle takes the other's tone, so the lower half of the sheet
+     is the upper half reflected with black and white exchanged. */
+  :root {
+    --stone-50:  #fafaf9;
+    --stone-950: #0c0a09;
+    --red:       #C8102E;
+    --r:         600px;
+    --size:      299.1px;   /* title: its two halves together span the sheet edge to edge */
+    --slip:      -65.2px;   /* the same share of the type size as in the first version; negative moves the upper half right */
+    --nudge:     0px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1260px;
+    height: 1800px;
+    background: var(--stone-950);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .poster {
+    position: relative;
+    width: 1260px;
+    height: 1800px;
+    overflow: hidden;
+    font-family: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  /* ── Figure ── */
+  .ground { position: absolute; left: 0; width: 100%; height: 50%; }
+  .ground.upper { top: 0;   background: var(--stone-950); }
+  .ground.lower { top: 50%; background: var(--stone-50); }
+
+  .disc {
+    position: absolute;
+    left: calc(50% - var(--r));
+    width: calc(var(--r) * 2);
+    height: calc(var(--r) * 2);
+    border-radius: 50%;
+  }
+  .disc.hell   { top: var(--r); background: var(--stone-950); }
+  .disc.heaven { top: 0; background: var(--stone-50); overflow: hidden; }
+  /* the part of the lower circle that lies inside the upper one */
+  .disc.heaven .part {
+    position: absolute;
+    left: 0;
+    top: var(--r);
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--red);
+  }
+
+  /* ── Type: every line is centred on the vertical axis ── */
+  .row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .row > * { grid-column: 1 / -1; text-align: center; white-space: nowrap; }
+  .on-light { color: var(--stone-950); }
+  .on-dark { color: var(--stone-50); }
+
+  /* ── Title ──
+     Sliced along the horizon, which runs through the middle of its cap height,
+     and slipped the same distance either side of the vertical axis, so the
+     lower half starts on the left edge of the sheet and the upper half ends on
+     the right edge.
+     The word crosses every part of the figure, so its ink takes whichever of
+     the three colours the ground does not leave free. Each half runs the cycle
+     the opposite way:
+       upper half   on red → black   on light → red   on dark → light
+       lower half   on red → light   on dark → red    on light → black  */
+  .half { position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden; z-index: 20; }
+  .half.upper { top: 0; }
+  .half.lower { top: 50%; }
+  /* a zone is the whole sheet, clipped to one part of the figure */
+  .zone { position: absolute; left: 0; top: 0; width: 1260px; height: 1800px; }
+  .half.lower > .zone { top: -900px; }
+  .zone.in-heaven { clip-path: circle(600px at 630px 600px); }
+  .zone.in-hell   { clip-path: circle(600px at 630px 1200px); }
+  .zone.out-heaven { -webkit-mask-image: radial-gradient(circle at 630px 600px, transparent 599.5px, #000 600.5px);
+                             mask-image: radial-gradient(circle at 630px 600px, transparent 599.5px, #000 600.5px); }
+  .zone.out-hell   { -webkit-mask-image: radial-gradient(circle at 630px 1200px, transparent 599.5px, #000 600.5px);
+                             mask-image: radial-gradient(circle at 630px 1200px, transparent 599.5px, #000 600.5px); }
+
+  .title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(900px - var(--size) / 2);     /* Hanken's cap height is centred in its line box */
+    text-align: center;
+    white-space: nowrap;
+    font-weight: 800;
+    font-size: var(--size);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-indent: var(--nudge);
+  }
+  .upper .title { transform: translateX(calc(var(--slip) / -2)); }
+  .lower .title { transform: translateX(calc(var(--slip) / 2)); }
+  .upper .lens .title   { color: var(--stone-950); }
+  .upper .circle .title { color: var(--red); }
+  .upper .ground .title { color: var(--stone-50); }
+  .lower .lens .title   { color: var(--stone-50); }
+  .lower .circle .title { color: var(--red); }
+  .lower .ground .title { color: var(--stone-950); }
+
+  /* ── Credits: small text in two opposite corners of the ground, set the
+        same 30px from the sheet's edges as the circles stand from its sides ── */
+  .corner {
+    position: absolute;
+    z-index: 30;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .corner span { display: block; opacity: 0.7; }
+  .corner strong { display: block; font-weight: 500; }
+  .corner.before { left: 30px; top: 24.2px; color: var(--stone-50); }
+  .corner.after  { right: 30px; bottom: 24.2px; color: var(--stone-950); text-align: right; }
+  .corner.after > * { margin-right: -0.14em; }
+  /* an address is lower case; set closer, it also stays clear of the circle */
+  .corner.after .url { text-transform: none; letter-spacing: 0.04em; margin-right: -0.04em; }
+
+  .verse {
+    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-weight: 400;
+    font-size: 54px;
+    line-height: 76px;
+  }
+  .verse span { display: block; }
+  /* line-end punctuation takes no width, so the words are centred and the marks hang */
+  .verse i { display: inline-block; width: 0; font-style: normal; text-align: left; }
+</style>
+<style>
+  /* vertical positions; each one below the horizon mirrors one above it */
+  .one      { top: 227.75px; }    /* last baseline 386 above the horizon */
+  .two      { top: 1265.45px; }   /* first cap line 386 below the horizon */
+</style>
+</head>
+<body>
+<main class="poster"
+      data-lineage="basel-hofmann-figure-ground"
+      data-reference="hofmann-figure-ground"
+      data-genre="typographic-poem-sheet"
+      data-palette="two-tones-one-ink"
+      data-contrast="light-dark large-small"
+      data-source="https://www.scottishpoetrylibrary.org.uk/poem/parting/">
+
+  <div aria-hidden="true"
+       data-encoding="heaven → light circle; hell → dark circle; parting → the part common to both">
+    <div class="ground upper"></div>
+    <div class="ground lower"></div>
+    <div class="disc hell"></div>
+    <div class="disc heaven"><div class="part"></div></div>
+  </div>
+
+  <div class="half upper">
+    <div class="zone in-heaven"><div class="zone in-hell lens"><h1 class="title" data-critical="title">PARTING</h1></div></div>
+    <div class="zone in-heaven" aria-hidden="true"><div class="zone out-hell circle"><div class="title">PARTING</div></div></div>
+    <div class="zone out-heaven ground" aria-hidden="true"><div class="title">PARTING</div></div>
+  </div>
+  <div class="half lower" aria-hidden="true">
+    <div class="zone in-heaven"><div class="zone in-hell lens"><div class="title">PARTING</div></div></div>
+    <div class="zone in-hell"><div class="zone out-heaven circle"><div class="title">PARTING</div></div></div>
+    <div class="zone out-hell ground"><div class="title">PARTING</div></div>
+  </div>
+
+  <p class="corner before" data-source="poet">
+    <strong data-critical="title">Emily Dickinson</strong>
+    <span>Amherst, Massachusetts</span>
+    <span>1830–1886</span>
+  </p>
+
+  <p class="row verse one on-light" data-critical="body" data-beat="stanza-1">
+    <span>My life closed twice before its close<i>;</i></span>
+    <span>It yet remains to see</span>
+    <span>If Immortality unveil</span>
+    <span>A third event to me<i>,</i></span>
+  </p>
+
+  <p class="row verse two on-dark" data-critical="body" data-beat="stanza-2">
+    <span>So huge, so hopeless to conceive<i>,</i></span>
+    <span>As these that twice befell<i>.</i></span>
+    <span>Parting is all we know of heaven<i>,</i></span>
+    <span>And all we need of hell<i>.</i></span>
+  </p>
+
+  <p class="corner after" data-source="edition">
+    <strong>Poems, Third Series</strong>
+    <span>I. Life, XIII</span>
+    <span>Roberts Brothers, Boston, 1896</span>
+    <span class="url">scottishpoetrylibrary.org.uk/poem/parting</span>
+  </p>
+
+</main>
+</body>
+</html>
