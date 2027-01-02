@@ -25,10 +25,9 @@
 //
 // The water is the one band without a line, and the title fills it: two rows
 // in white on the same spiral, each sized in proportion to its distance from
-// the eye. The eye is a disc in the ribbon's last, reddest tone, half of it
-// above the bottom edge. The ribbon is drawn once, from where it enters the
-// sheet to where it leaves on the right; its later, smaller turns are not
-// drawn.
+// the eye. The eye itself is not marked. The ribbon is drawn once, from
+// where it enters the sheet to where it leaves on the right; its later,
+// smaller turns are not drawn.
 //
 // Letter widths are measured in Chromium with the poster's own web fonts, so
 // this needs Playwright and network access to the fonts.
@@ -39,7 +38,6 @@ const path = require('path');
 const FILE = path.resolve(__dirname, 'the-second-coming.html');
 const W = 1260, H = 1800;
 const EYE = [940, 1800];
-const EYE_RADIUS = 120;
 const REF = 240 * Math.PI / 180;     // the direction at which sizes and radii below are stated (270° is straight up)
 const GROWTH = (14 / 8) ** 4;        // per full turn
 const TURN = 2 * Math.PI;
@@ -207,7 +205,6 @@ const strip = (band, last) => `<path fill="${band.fill}" d="M${edge(band.inner).
     '<g class="ribbon">',
     ...inside.map((band, i) => strip(band, i === inside.length - 1)),
     '</g>',
-    `<circle class="eye" cx="${EYE[0]}" cy="${EYE[1]}" r="${EYE_RADIUS}" fill="${bands[bands.length - 1].fill}"/>`,
     '<g class="type">',
     ...glyphs,
     '</g>',
