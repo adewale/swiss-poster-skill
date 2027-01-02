@@ -28,9 +28,11 @@
 // line is drawn in.
 //
 // The title is the gyre. It follows the same spiral inside the ribbon, at a
-// size fixed in proportion to its distance from the eye, so it starts very
-// large to the left of the eye, crosses over it, and is drawn down the right
-// side toward the eye at a quarter of the size it began.
+// size fixed in proportion to its distance from the eye: two-thirds of that
+// distance, which is what makes its seventeen characters wind one full turn.
+// It starts 350px tall at the lower left, rises over the eye, falls down the
+// right side and coils in underneath, ending a ninth of the size it began.
+// The eye itself is a small disc in the ribbon's last, reddest tone.
 //
 // Letter widths are measured in Chromium with the poster's own web fonts, so
 // this needs Playwright and network access to the fonts.
@@ -40,7 +42,7 @@ const path = require('path');
 
 const FILE = path.resolve(__dirname, 'the-second-coming.html');
 const W = 1260, H = 1800;
-const EYE = [1000, 1440];
+const EYE = [990, 1440];
 const SPOKE = 234 * Math.PI / 180;   // direction of the spoke the lines start on (270° is straight up)
 const GROWTH = (14 / 8) ** 4;        // per full turn
 const TURN = 2 * Math.PI;
@@ -50,9 +52,10 @@ const SLOPE = Math.sqrt(1 + B * B);
 const SIZE = 32.9;             // poem type size at the spoke, px
 const OUTER_EDGE = 50 * SIZE;  // radius, at the spoke, of the ribbon's outer edge
 const LEAD = 1.45;             // width of a line's band, in em of poem type
-const TITLE_RATIO = 0.62;      // the title's baseline, as a fraction of the radius of the ribbon's inner edge
-const TITLE_BETA = 0.38;       // the title's type size ÷ its distance from the eye
-const TITLE_LEAD_IN = 54 * Math.PI / 180;   // the title starts this far before the spoke: level with the eye, on its left
+const TITLE_RATIO = 0.58;      // the title's baseline, as a fraction of the radius of the ribbon's inner edge
+const TITLE_BETA = 0.68;       // the title's type size ÷ its distance from the eye
+const TITLE_LEAD_IN = 76 * Math.PI / 180;   // the title starts this far before the spoke: below and to the left of the eye
+const EYE_RADIUS = 22;
 const RIBBON_FROM = -0.75 * TURN;           // well outside the sheet
 const RIBBON_TO = 95 * Math.PI / 180;       // past the right edge, before the ribbon comes round again
 
@@ -192,6 +195,7 @@ const strip = (band, last) => `<path fill="${band.fill}" d="M${edge(band.inner).
     '<g class="ribbon">',
     ...inside.map((band, i) => strip(band, i === inside.length - 1)),
     '</g>',
+    `<circle class="eye" cx="${EYE[0]}" cy="${EYE[1]}" r="${EYE_RADIUS}" fill="${bands[bands.length - 1].fill}"/>`,
     '<g class="type">',
     ...glyphs,
     '</g>',
