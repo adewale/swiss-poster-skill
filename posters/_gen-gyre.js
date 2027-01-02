@@ -24,8 +24,10 @@
 // still wide, so they start larger.
 //
 // The water is the one band without a line, and the title fills it: two rows
-// in white on the same spiral, each sized in proportion to its distance from
-// the eye. The eye itself is not marked. The ribbon is drawn once, from
+// in white on the same spiral, in a fat face. Each row is given the arc it is
+// to span; its size follows from that, and the rows are stacked inward from
+// just inside the ribbon, so the faces fills the band as far as its letters'
+// proportions allow. The eye itself is not marked. The ribbon is drawn once, from
 // where it enters the sheet to where it leaves on the right; its later,
 // smaller turns are not drawn.
 //
@@ -51,12 +53,15 @@ const MARGIN = { top: [80, 150], bottom: [450, 1300] };   // two points on the p
 const RIBBON_FROM = -0.75 * TURN;           // well outside the sheet
 const RIBBON_TO = 100 * Math.PI / 180;      // past the right edge, before the ribbon comes round again
 
-// Title rows: baseline radius as a fraction of the ribbon's inner edge, type
-// size as a fraction of distance from the eye, and the direction each starts.
+// Title: the face, and for each row the directions it starts and ends at.
+const TITLE_FACE = { family: 'Abril Fatface', weight: 400 };
 const TITLE = [
-  { text: 'THE SECOND', ratio: 0.62, beta: 0.42, from: 194 * Math.PI / 180 },
-  { text: 'COMING', ratio: 0.40, beta: 0.52, from: 206 * Math.PI / 180 },
+  { text: 'THE SECOND', from: 185, to: 326 },
+  { text: 'COMING', from: 196, to: 319 },
 ];
+const TITLE_TOP = 0.94;    // the first row's capitals reach this fraction of the ribbon's inner edge
+const TITLE_GAP = 0.95;    // each further row's capitals reach this fraction of the row above's baseline
+const TITLE_CLEAR = 1.1;   // cap height is padded by this much for round letters that overshoot
 
 const STANZAS = [[
   'Turning and turning in the widening gyre',
@@ -149,8 +154,12 @@ const strip = (band, last) => `<path fill="${band.fill}" d="M${edge(band.inner).
   const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.setContent(`<link href="${fonts}" rel="stylesheet">
-    <p style="font-family:'IBM Plex Serif'">a<i>a</i></p><p style="font-family:'Hanken Grotesk';font-weight:800">a</p>`, { waitUntil: 'networkidle' });
+    <p style="font-family:'IBM Plex Serif'">a<i>a</i></p><p style="font-family:'${TITLE_FACE.family}';font-weight:${TITLE_FACE.weight}">a</p>`, { waitUntil: 'networkidle' });
+  const titleFont = `${TITLE_FACE.weight} 1000px "${TITLE_FACE.family}"`;
+  await page.evaluate((f) => document.fonts.load(f), titleFont);
   await page.evaluate(() => document.fonts.ready);
+  if (!(await page.evaluate((f) => document.fonts.check(f), titleFont))) throw new Error(`the title face did not load: ${TITLE_FACE.family}`);
+  const capHeight = await page.evaluate((f) => { const c = document.createElement('canvas').getContext('2d'); c.font = f; return c.measureText('H').actualBoundingBoxAscent / 1000; }, titleFont);
   const measure = (runs) => page.evaluate((runs) => {
     const c = document.createElement('canvas').getContext('2d'), out = [];
     for (const { text, font, cls } of runs) {
@@ -175,8 +184,20 @@ const strip = (band, last) => `<path fill="${band.fill}" d="M${edge(band.inner).
   const rows = [
     // each line is centred in the height of its band, by the span from ascender to descender
     ...bands.map((band) => { const r0 = (band.outer + band.inner) / 2 - 0.25 * SIZE; return { letters: serif(band.text), r0, size: SIZE, from: startOf(r0) }; }),
-    ...TITLE.map((t) => ({ letters: [{ text: t.text, font: '800 1000px "Hanken Grotesk"', cls: 't' }], r0: t.ratio * RIBBON_INNER, size: t.beta * t.ratio * RIBBON_INNER, from: t.from - REF, title: true })),
   ];
+  // Title rows. A row of `em` em that is to sweep a given angle must be set
+  // at size ÷ radius = sweep · SLOPE ÷ em. Its baseline is then placed so its
+  // capitals stop just short of what lies outside it.
+  let reach = TITLE_TOP * RIBBON_INNER;
+  for (const t of TITLE) {
+    const letters = [{ text: t.text, font: titleFont, cls: 't' }];
+    const em = (await measure(letters)).reduce((sum, m) => sum + m.adv, 0);
+    const beta = (t.to - t.from) * Math.PI / 180 * SLOPE / em;
+    const r0 = reach / (1 + TITLE_CLEAR * capHeight * beta);
+    rows.push({ letters, r0, size: beta * r0, from: t.from * Math.PI / 180 - REF, title: true });
+    reach = TITLE_GAP * r0;
+  }
+  const filled = reach / TITLE_GAP / RIBBON_INNER;
   const glyphs = [], poem = [], title = [];
   let margin = Infinity, steepest = 0;
   for (const row of rows) {
@@ -213,5 +234,5 @@ const strip = (band, last) => `<path fill="${band.fill}" d="M${edge(band.inner).
   fs.writeFileSync(FILE, html.replace(/(<!-- gyre:start -->\n)[\s\S]*?(    <!-- gyre:end -->)/, (_, a, b) => a + out + '\n' + b));
   const mean = poem.reduce((a, b) => a + b, 0) / poem.length;
   console.log(`wrote ${bands.length} bands and ${glyphs.length} letters; smallest margin to the sheet edge ${margin.toFixed(0)}px`);
-  console.log(`poem: mean ${mean.toFixed(1)}px, ${Math.max(...poem).toFixed(1)}px down to ${Math.min(...poem).toFixed(1)}px, steepest letter ${steepest.toFixed(0)}° from level; title: ${Math.max(...title).toFixed(0)}px down to ${Math.min(...title).toFixed(0)}px`);
+  console.log(`poem: mean ${mean.toFixed(1)}px, ${Math.max(...poem).toFixed(1)}px down to ${Math.min(...poem).toFixed(1)}px, steepest letter ${steepest.toFixed(0)}° from level; title: ${Math.max(...title).toFixed(0)}px down to ${Math.min(...title).toFixed(0)}px, filling the water from ${(100 * TITLE_TOP).toFixed(0)}% of the ribbon's inner radius down to ${(100 * filled).toFixed(0)}%`);
 })();
