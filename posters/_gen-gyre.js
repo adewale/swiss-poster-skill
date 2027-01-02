@@ -1,26 +1,26 @@
 #!/usr/bin/env node
-// Generates the gyre of the-second-coming.html — the seven bands of the
-// spiral and the poem and title set along them — and writes it into the
-// poster between the gyre:start and gyre:end markers.
+// Generates the figure of the-second-coming.html — a ribbon of 23 bands
+// drawn into a whirlpool, with the poem and its title set along them — and
+// writes it into the poster between the gyre:start and gyre:end markers.
 //
 //   node _gen-gyre.js
 //
 // The spiral grows by (14/8)^4 each full turn: every quarter turn it widens
-// by the ratio of the poem's two stanzas, 14 lines to 8. The turn is divided
-// into seven bands of equal angle, one per tone, so each band is 1.377 times
-// as wide as the one inside it.
+// by the ratio of the poem's two stanzas, 14 lines to 8. The eye of the
+// whirlpool is at the bottom right.
 //
-// The figure is a whirlpool with its eye at the bottom right, and the poem
-// falls into it. It is set as an ordinary flush-left column, bent onto the
-// spiral:
-//   - every line starts on one straight spoke running up and to the left
-//     from the eye, and follows its band clockwise over the eye and inward;
-//   - at the spoke every line is the same size, and every letter shrinks
-//     with the spiral as the line is drawn in, so all lines are the same
-//     size at the same angle;
-//   - the title takes the outermost band; the next four hold 8, 6, 5 and 3
-//     lines, which is how many fit as the bands narrow, so the stanza break
-//     (after line 8) falls on a band edge.
+// The ribbon is the Irish tricolour, and every band carries part of the poem:
+//   - eight green bands, one for each line of the first stanza;
+//   - one white band, for the title, where the stanza break falls;
+//   - fourteen orange bands, one for each line of the second stanza.
+// The greens run from the flag's own green to a pale tint; the oranges from a
+// pale tint through the flag's own orange to a burnt shade next to the water.
+//
+// The poem is an ordinary flush-left column bent onto the spiral: every line
+// starts on one straight spoke running up and to the left from the eye, and
+// follows its band clockwise over the eye and inward. At the spoke every
+// line is the same size, and every letter shrinks with the spiral as the
+// line is drawn in.
 //
 // Letter widths are measured in Chromium with the poster's own web fonts, so
 // this needs Playwright and network access to the fonts.
@@ -30,26 +30,20 @@ const path = require('path');
 
 const FILE = path.resolve(__dirname, 'the-second-coming.html');
 const W = 1260, H = 1800;
-const EYE = [980, 1660];
-const SPOKE = 238 * Math.PI / 180;   // direction of the spoke the lines start on (270° is straight up)
-const BANDS = 7;
+const EYE = [960, 1680];
+const SPOKE = 240 * Math.PI / 180;   // direction of the spoke the lines start on (270° is straight up)
 const GROWTH = (14 / 8) ** 4;        // per full turn
-const STEP = GROWTH ** (1 / BANDS);  // band to band
 const TURN = 2 * Math.PI;
 const B = Math.log(GROWTH) / TURN;   // r = r0·e^(-B·v), v the angle swept
 const SLOPE = Math.sqrt(1 + B * B);
 
-const SIZE = 29.9;            // poem type size at the spoke, px
-const OUTER_EDGE = 56 * SIZE; // radius, at the spoke, of the outer edge of the first band of text
-const PAD = 0.35;             // em between a band's outer edge and its first line
-const ASCENT = 0.74;
-const LEAD = 1.45;            // em from baseline to baseline
-const COUNTS = [8, 6, 5, 3];  // lines in each of the four bands, from the outside in
-const TITLE_TONE = 5;         // the title band is the flag's orange; then pale orange, white, pale green, green
-const TITLE_SIZE = 2.8 * SIZE;
-const TITLE_PAD = 1.1;        // em of poem type between the first text band and the title's baseline
+const SIZE = 33.8;             // poem type size at the spoke, px
+const OUTER_EDGE = 54 * SIZE;  // radius, at the spoke, of the ribbon's outer edge
+const LEAD = 1.45;             // width of a line's band, in em of poem type
+const TITLE_BAND = 2.9;        // width of the title's band, in em of poem type
+const TITLE_SIZE = 2.6 * SIZE;
 
-const LINES = [
+const STANZAS = [[
   'Turning and turning in the widening gyre',
   'The falcon cannot hear the falconer;',
   'Things fall apart; the centre cannot hold;',
@@ -58,6 +52,7 @@ const LINES = [
   'The ceremony of innocence is drowned;',
   'The best lack all conviction, while the worst',
   'Are full of passionate intensity.',
+], [
   'Surely some revelation is at hand;',
   'Surely the Second Coming is at hand.',
   'The Second Coming! Hardly are those words out',
@@ -72,8 +67,30 @@ const LINES = [
   'Were vexed to nightmare by a rocking cradle,',
   'And what rough beast, its hour come round at last,',
   'Slouches towards Bethlehem to be born?',
-];
+]];
 const TITLE = 'THE SECOND COMING';
+
+// ── Tones ──
+const GREENS = [[0, '#169B62'], [1, '#CDE8BE']];                                          // the flag's green → a pale, yellower tint
+const WHITE = '#FAFAF7';
+const ORANGES = [[0, '#FFE6C2'], [0.3, '#FFCF98'], [0.68, '#FF883E'], [1, '#DB4E1F']];    // pale tint → the flag's orange → a redder shade
+const rgb = (c) => c.match(/\w\w/g).map((h) => parseInt(h, 16));
+const scale = (stops, t) => {
+  let i = 0;
+  while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
+  const [p0, c0] = stops[i], [p1, c1] = stops[i + 1], u = (t - p0) / (p1 - p0);
+  return '#' + rgb(c0).map((v, k) => Math.round(v + (rgb(c1)[k] - v) * u).toString(16).padStart(2, '0')).join('').toUpperCase();
+};
+
+// ── Bands, from the outside in ──
+const bands = [];
+{
+  let r = OUTER_EDGE;
+  const add = (width, rest) => { bands.push({ outer: r, inner: r - width * SIZE, ...rest }); r -= width * SIZE; };
+  STANZAS[0].forEach((text, i, all) => add(LEAD, { text, size: SIZE, fill: scale(GREENS, i / (all.length - 1)) }));
+  add(TITLE_BAND, { text: TITLE, size: TITLE_SIZE, fill: WHITE, title: true });
+  STANZAS[1].forEach((text, i, all) => add(LEAD, { text, size: SIZE, fill: scale(ORANGES, i / (all.length - 1)) }));
+}
 
 // v is the angle swept clockwise from the spoke; a curve that is at radius
 // r0 on the spoke is at r0·e^(-B·v) after sweeping v. Type on it reads left
@@ -84,37 +101,21 @@ const point = (v, r0) => {
 };
 const tilt = (th) => Math.atan2(-B * Math.sin(th) + Math.cos(th), -B * Math.cos(th) - Math.sin(th)) * 180 / Math.PI;
 
-// ── Bands ──
-// Band k lies between OUTER_EDGE/STEP^k and OUTER_EDGE/STEP^(k-1) at the
-// spoke: band 0 is the title's, bands 1–4 the poem's. Each tone is drawn as
-// one arm of the spiral and run slightly past its outer edge; painted from
-// the inside out, the next arm's inner edge covers the overrun, so no seam
-// shows between two anti-aliased fills. The innermost arm is painted again
-// last, exact, to cover the overrun of the outermost.
-const OVERRUN = 1.012;
-const edge = (m, scale) => {
+// An edge of a band: the spiral through radius r0 on the spoke, from well
+// outside the sheet to deep inside the eye.
+const edge = (r0) => {
   const pts = [];
-  for (let v = -1.3 * TURN; v <= 4.2 * TURN + 1e-9; v += Math.PI / 72) {
-    const [x, y] = point(v, scale * OUTER_EDGE * STEP ** -m);
+  for (let v = -0.75 * TURN; v <= 3.6 * TURN + 1e-9; v += Math.PI / 72) {
+    const [x, y] = point(v, r0);
     pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
   }
   return pts;
 };
-const tone = (k) => (((TITLE_TONE - k) % BANDS) + BANDS) % BANDS;
-const arm = (k, overrun) => `<path class="a${tone(k)}" d="M${edge(k, 1).join('L')}L${edge(k - 1, overrun).reverse().join('L')}Z"/>`;
-
-// ── Rows: baseline radius at the spoke, and type size there ──
-// Each band's lines hang from its outer edge at one leading, so whatever
-// room is left over opens between the groups, widest after the first stanza.
-const rows = [];
-{
-  let outer = OUTER_EDGE;
-  for (const n of COUNTS) {
-    for (let i = 0; i < n; i++) rows.push({ r0: outer - (PAD + ASCENT + i * LEAD) * SIZE, size: SIZE });
-    outer /= STEP;
-  }
-  rows.push({ r0: OUTER_EDGE + TITLE_PAD * SIZE, size: TITLE_SIZE });
-}
+// Painted from the inside out, each band runs slightly past its outer edge
+// and the next band's exact inner edge covers the overrun, so no seam shows
+// between two anti-aliased fills.
+const OVERRUN = 1.006;
+const strip = (band, last) => `<path fill="${band.fill}" d="M${edge(band.inner).join('L')}L${edge(band.outer * (last ? 1 : OVERRUN)).reverse().join('L')}Z"/>`;
 
 (async () => {
   const html = fs.readFileSync(FILE, 'utf8');
@@ -144,32 +145,35 @@ const rows = [];
     .filter((r) => r.text);
 
   // ── Type ──
-  // A letter of advance `adv` em sweeps the same angle wherever it falls on
-  // its row, because its size and its radius shrink together.
+  // Each line is centred in the height of its band: capitals for the title,
+  // the span from ascender to descender for the poem. A letter of advance
+  // `adv` em sweeps the same angle wherever it falls on its line, because its
+  // size and its radius shrink together.
   const glyphs = [];
   let margin = Infinity, steepest = 0, smallest = Infinity;
-  for (let i = 0; i < rows.length; i++) {
-    const { r0, size } = rows[i];
-    const letters = i < LINES.length ? await measure(serif(LINES[i])) : await measure([{ text: TITLE, font: '800 1000px "Hanken Grotesk"', cls: 't' }]);
+  for (const band of bands) {
+    const centre = (band.outer + band.inner) / 2;
+    const r0 = centre - (band.title ? 0.3575 : 0.25) * band.size;
+    const letters = await measure(band.title ? [{ text: band.text, font: '800 1000px "Hanken Grotesk"', cls: 't' }] : serif(band.text));
     let v = 0;
     for (const { ch, adv, cls } of letters) {
-      const dv = adv * size / (r0 * SLOPE), mid = v + dv / 2;
-      const [x, y, th] = point(mid, r0), px = size * Math.exp(-B * mid), rot = tilt(th);
+      const dv = adv * band.size / (r0 * SLOPE), mid = v + dv / 2;
+      const [x, y, th] = point(mid, r0), px = band.size * Math.exp(-B * mid), rot = tilt(th);
       if (ch !== ' ') {
         glyphs.push(`<text class="${cls}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})" font-size="${px.toFixed(1)}">${ch}</text>`);
         margin = Math.min(margin, x - px * 0.6, W - x - px * 0.6, y - px * 0.9, H - y - px * 0.6);
         steepest = Math.max(steepest, Math.abs(rot));
-        smallest = Math.min(smallest, px);
+        if (!band.title) smallest = Math.min(smallest, px);
       }
       v += dv;
     }
   }
   await browser.close();
 
+  const inside = [...bands].reverse();
   const out = [
-    '<g class="bands">',
-    ...Array.from({ length: BANDS }, (_, j) => arm(BANDS - 1 - j, j === BANDS - 1 ? 1 : OVERRUN)),
-    arm(BANDS - 1, 1),
+    '<g class="ribbon">',
+    ...inside.map((band, i) => strip(band, i === inside.length - 1)),
     '</g>',
     '<g class="type">',
     ...glyphs,
@@ -177,5 +181,5 @@ const rows = [];
   ].map((l) => '    ' + l).join('\n');
   if (!/<!-- gyre:start -->\n[\s\S]*?    <!-- gyre:end -->/.test(html)) throw new Error('gyre markers not found');
   fs.writeFileSync(FILE, html.replace(/(<!-- gyre:start -->\n)[\s\S]*?(    <!-- gyre:end -->)/, (_, a, b) => a + out + '\n' + b));
-  console.log(`wrote ${glyphs.length} letters; smallest margin to the sheet edge ${margin.toFixed(0)}px; steepest letter ${steepest.toFixed(0)}° from level; smallest letter ${smallest.toFixed(1)}px`);
+  console.log(`wrote ${bands.length} bands and ${glyphs.length} letters; smallest margin to the sheet edge ${margin.toFixed(0)}px; steepest letter ${steepest.toFixed(0)}° from level; smallest letter ${smallest.toFixed(1)}px`);
 })();
