@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Generates the figure of the-second-coming.html — a ribbon of 23 bands
-// drawn into a whirlpool, with the poem and its title set along them — and
-// writes it into the poster between the gyre:start and gyre:end markers.
+// Generates the figure of the-second-coming.html — a ribbon of 22 bands
+// drawn into a whirlpool, with the poem set along them and the title in the
+// water beneath — and writes it into the poster between the gyre:start and
+// gyre:end markers.
 //
 //   node _gen-gyre.js
 //
@@ -9,18 +10,23 @@
 // by the ratio of the poem's two stanzas, 14 lines to 8. The eye of the
 // whirlpool is at the bottom right.
 //
-// The ribbon is the Irish tricolour, and every band carries part of the poem:
+// Every band of the ribbon carries one line of the poem:
 //   - eight green bands, one for each line of the first stanza;
-//   - one white band, for the title, where the stanza break falls;
 //   - fourteen orange bands, one for each line of the second stanza.
 // The greens run from the flag's own green to a pale tint; the oranges from a
 // pale tint through the flag's own orange to a burnt shade next to the water.
+// The title is set in white on the water, so the flag's three colours are the
+// two stanzas and the title.
+//
+// The ribbon is drawn once, from where it enters the sheet to where it leaves
+// on the right; its later, smaller turns about the eye are not drawn.
 //
 // The poem is an ordinary flush-left column bent onto the spiral: every line
 // starts on one straight spoke running up and to the left from the eye, and
 // follows its band clockwise over the eye and inward. At the spoke every
 // line is the same size, and every letter shrinks with the spiral as the
-// line is drawn in.
+// line is drawn in. The title follows the same spiral just inside the ribbon,
+// starting a little before the spoke so that it sits level under the poem.
 //
 // Letter widths are measured in Chromium with the poster's own web fonts, so
 // this needs Playwright and network access to the fonts.
@@ -30,18 +36,21 @@ const path = require('path');
 
 const FILE = path.resolve(__dirname, 'the-second-coming.html');
 const W = 1260, H = 1800;
-const EYE = [960, 1680];
-const SPOKE = 240 * Math.PI / 180;   // direction of the spoke the lines start on (270° is straight up)
+const EYE = [920, 1740];
+const SPOKE = 242 * Math.PI / 180;   // direction of the spoke the lines start on (270° is straight up)
 const GROWTH = (14 / 8) ** 4;        // per full turn
 const TURN = 2 * Math.PI;
 const B = Math.log(GROWTH) / TURN;   // r = r0·e^(-B·v), v the angle swept
 const SLOPE = Math.sqrt(1 + B * B);
 
-const SIZE = 33.8;             // poem type size at the spoke, px
-const OUTER_EDGE = 54 * SIZE;  // radius, at the spoke, of the ribbon's outer edge
+const SIZE = 36.2;             // poem type size at the spoke, px
+const OUTER_EDGE = 52 * SIZE;  // radius, at the spoke, of the ribbon's outer edge
 const LEAD = 1.45;             // width of a line's band, in em of poem type
-const TITLE_BAND = 2.9;        // width of the title's band, in em of poem type
-const TITLE_SIZE = 2.6 * SIZE;
+const TITLE_SIZE = 2.6 * SIZE; // at the spoke
+const TITLE_GAP = 1.6;         // em of poem type between the ribbon and the title's capitals
+const TITLE_LEAD_IN = 26 * Math.PI / 180;   // the title starts this far before the spoke
+const RIBBON_FROM = -0.75 * TURN;           // well outside the sheet
+const RIBBON_TO = 95 * Math.PI / 180;       // past the right edge, before the ribbon comes round again
 
 const STANZAS = [[
   'Turning and turning in the widening gyre',
@@ -72,7 +81,6 @@ const TITLE = 'THE SECOND COMING';
 
 // ── Tones ──
 const GREENS = [[0, '#169B62'], [1, '#CDE8BE']];                                          // the flag's green → a pale, yellower tint
-const WHITE = '#FAFAF7';
 const ORANGES = [[0, '#FFE6C2'], [0.3, '#FFCF98'], [0.68, '#FF883E'], [1, '#DB4E1F']];    // pale tint → the flag's orange → a redder shade
 const rgb = (c) => c.match(/\w\w/g).map((h) => parseInt(h, 16));
 const scale = (stops, t) => {
@@ -88,9 +96,9 @@ const bands = [];
   let r = OUTER_EDGE;
   const add = (width, rest) => { bands.push({ outer: r, inner: r - width * SIZE, ...rest }); r -= width * SIZE; };
   STANZAS[0].forEach((text, i, all) => add(LEAD, { text, size: SIZE, fill: scale(GREENS, i / (all.length - 1)) }));
-  add(TITLE_BAND, { text: TITLE, size: TITLE_SIZE, fill: WHITE, title: true });
   STANZAS[1].forEach((text, i, all) => add(LEAD, { text, size: SIZE, fill: scale(ORANGES, i / (all.length - 1)) }));
 }
+const RIBBON_INNER = bands[bands.length - 1].inner;
 
 // v is the angle swept clockwise from the spoke; a curve that is at radius
 // r0 on the spoke is at r0·e^(-B·v) after sweeping v. Type on it reads left
@@ -101,11 +109,10 @@ const point = (v, r0) => {
 };
 const tilt = (th) => Math.atan2(-B * Math.sin(th) + Math.cos(th), -B * Math.cos(th) - Math.sin(th)) * 180 / Math.PI;
 
-// An edge of a band: the spiral through radius r0 on the spoke, from well
-// outside the sheet to deep inside the eye.
+// An edge of a band: the spiral through radius r0 on the spoke.
 const edge = (r0) => {
   const pts = [];
-  for (let v = -0.75 * TURN; v <= 3.6 * TURN + 1e-9; v += Math.PI / 72) {
+  for (let v = RIBBON_FROM; v <= RIBBON_TO + 1e-9; v += Math.PI / 72) {
     const [x, y] = point(v, r0);
     pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
   }
@@ -145,17 +152,20 @@ const strip = (band, last) => `<path fill="${band.fill}" d="M${edge(band.inner).
     .filter((r) => r.text);
 
   // ── Type ──
-  // Each line is centred in the height of its band: capitals for the title,
-  // the span from ascender to descender for the poem. A letter of advance
-  // `adv` em sweeps the same angle wherever it falls on its line, because its
-  // size and its radius shrink together.
+  // Each line is centred in the height of its band, by the span from
+  // ascender to descender. The title's capitals stand TITLE_GAP inside the
+  // ribbon. A letter of advance `adv` em sweeps the same angle wherever it
+  // falls on its line, because its size and its radius shrink together.
   const glyphs = [];
   let margin = Infinity, steepest = 0, smallest = Infinity;
-  for (const band of bands) {
-    const centre = (band.outer + band.inner) / 2;
-    const r0 = centre - (band.title ? 0.3575 : 0.25) * band.size;
+  const rows = [
+    ...bands.map((band) => ({ ...band, r0: (band.outer + band.inner) / 2 - 0.25 * band.size, from: 0 })),
+    { text: TITLE, size: TITLE_SIZE, title: true, r0: RIBBON_INNER - TITLE_GAP * SIZE - 0.715 * TITLE_SIZE, from: -TITLE_LEAD_IN },
+  ];
+  for (const band of rows) {
+    const r0 = band.r0;
     const letters = await measure(band.title ? [{ text: band.text, font: '800 1000px "Hanken Grotesk"', cls: 't' }] : serif(band.text));
-    let v = 0;
+    let v = band.from;
     for (const { ch, adv, cls } of letters) {
       const dv = adv * band.size / (r0 * SLOPE), mid = v + dv / 2;
       const [x, y, th] = point(mid, r0), px = band.size * Math.exp(-B * mid), rot = tilt(th);
@@ -170,6 +180,11 @@ const strip = (band, last) => `<path fill="${band.fill}" d="M${edge(band.inner).
   }
   await browser.close();
 
+  // the ribbon must end off the sheet, or its cut end would show
+  for (const r0 of [RIBBON_INNER, OUTER_EDGE]) {
+    const [x, y] = point(RIBBON_TO, r0);
+    if (x > 0 && x < W && y > 0 && y < H) throw new Error('the ribbon ends on the sheet');
+  }
   const inside = [...bands].reverse();
   const out = [
     '<g class="ribbon">',
