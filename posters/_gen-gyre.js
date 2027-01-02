@@ -8,15 +8,15 @@
 //
 // The spiral grows by (14/8)^4 each full turn: every quarter turn it widens
 // by the ratio of the poem's two stanzas, 14 lines to 8. The eye of the
-// whirlpool is at the bottom right.
+// whirlpool is at the lower right, on the sheet.
 //
 // Every band of the ribbon carries one line of the poem:
 //   - eight green bands, one for each line of the first stanza;
 //   - fourteen orange bands, one for each line of the second stanza.
 // The greens run from the flag's own green to a pale tint; the oranges from a
 // pale tint through the flag's own orange to a burnt shade next to the water.
-// The title is set in white on the water, so the flag's three colours are the
-// two stanzas and the title.
+// The title is set in white on the water the ribbon turns about, so the
+// flag's three colours are the two stanzas and the title.
 //
 // The ribbon is drawn once, from where it enters the sheet to where it leaves
 // on the right; its later, smaller turns about the eye are not drawn.
@@ -25,8 +25,12 @@
 // starts on one straight spoke running up and to the left from the eye, and
 // follows its band clockwise over the eye and inward. At the spoke every
 // line is the same size, and every letter shrinks with the spiral as the
-// line is drawn in. The title follows the same spiral just inside the ribbon,
-// starting a little before the spoke so that it sits level under the poem.
+// line is drawn in.
+//
+// The title is the gyre. It follows the same spiral inside the ribbon, at a
+// size fixed in proportion to its distance from the eye, so it starts very
+// large to the left of the eye, crosses over it, and is drawn down the right
+// side toward the eye at a quarter of the size it began.
 //
 // Letter widths are measured in Chromium with the poster's own web fonts, so
 // this needs Playwright and network access to the fonts.
@@ -36,19 +40,19 @@ const path = require('path');
 
 const FILE = path.resolve(__dirname, 'the-second-coming.html');
 const W = 1260, H = 1800;
-const EYE = [920, 1740];
-const SPOKE = 242 * Math.PI / 180;   // direction of the spoke the lines start on (270° is straight up)
+const EYE = [1000, 1440];
+const SPOKE = 234 * Math.PI / 180;   // direction of the spoke the lines start on (270° is straight up)
 const GROWTH = (14 / 8) ** 4;        // per full turn
 const TURN = 2 * Math.PI;
 const B = Math.log(GROWTH) / TURN;   // r = r0·e^(-B·v), v the angle swept
 const SLOPE = Math.sqrt(1 + B * B);
 
-const SIZE = 36.2;             // poem type size at the spoke, px
-const OUTER_EDGE = 52 * SIZE;  // radius, at the spoke, of the ribbon's outer edge
+const SIZE = 32.9;             // poem type size at the spoke, px
+const OUTER_EDGE = 50 * SIZE;  // radius, at the spoke, of the ribbon's outer edge
 const LEAD = 1.45;             // width of a line's band, in em of poem type
-const TITLE_SIZE = 2.6 * SIZE; // at the spoke
-const TITLE_GAP = 1.6;         // em of poem type between the ribbon and the title's capitals
-const TITLE_LEAD_IN = 26 * Math.PI / 180;   // the title starts this far before the spoke
+const TITLE_RATIO = 0.62;      // the title's baseline, as a fraction of the radius of the ribbon's inner edge
+const TITLE_BETA = 0.38;       // the title's type size ÷ its distance from the eye
+const TITLE_LEAD_IN = 54 * Math.PI / 180;   // the title starts this far before the spoke: level with the eye, on its left
 const RIBBON_FROM = -0.75 * TURN;           // well outside the sheet
 const RIBBON_TO = 95 * Math.PI / 180;       // past the right edge, before the ribbon comes round again
 
@@ -153,14 +157,13 @@ const strip = (band, last) => `<path fill="${band.fill}" d="M${edge(band.inner).
 
   // ── Type ──
   // Each line is centred in the height of its band, by the span from
-  // ascender to descender. The title's capitals stand TITLE_GAP inside the
-  // ribbon. A letter of advance `adv` em sweeps the same angle wherever it
+  // ascender to descender. A letter of advance `adv` em sweeps the same angle wherever it
   // falls on its line, because its size and its radius shrink together.
   const glyphs = [];
-  let margin = Infinity, steepest = 0, smallest = Infinity;
+  let margin = Infinity, steepest = 0, smallest = Infinity, titleFrom = 0, titleTo = 0;
   const rows = [
     ...bands.map((band) => ({ ...band, r0: (band.outer + band.inner) / 2 - 0.25 * band.size, from: 0 })),
-    { text: TITLE, size: TITLE_SIZE, title: true, r0: RIBBON_INNER - TITLE_GAP * SIZE - 0.715 * TITLE_SIZE, from: -TITLE_LEAD_IN },
+    { text: TITLE, size: TITLE_BETA * TITLE_RATIO * RIBBON_INNER, title: true, r0: TITLE_RATIO * RIBBON_INNER, from: -TITLE_LEAD_IN },
   ];
   for (const band of rows) {
     const r0 = band.r0;
@@ -172,8 +175,7 @@ const strip = (band, last) => `<path fill="${band.fill}" d="M${edge(band.inner).
       if (ch !== ' ') {
         glyphs.push(`<text class="${cls}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})" font-size="${px.toFixed(1)}">${ch}</text>`);
         margin = Math.min(margin, x - px * 0.6, W - x - px * 0.6, y - px * 0.9, H - y - px * 0.6);
-        steepest = Math.max(steepest, Math.abs(rot));
-        if (!band.title) smallest = Math.min(smallest, px);
+        if (band.title) { titleFrom = titleFrom || px; titleTo = px; } else { steepest = Math.max(steepest, Math.abs(rot)); smallest = Math.min(smallest, px); }
       }
       v += dv;
     }
@@ -196,5 +198,5 @@ const strip = (band, last) => `<path fill="${band.fill}" d="M${edge(band.inner).
   ].map((l) => '    ' + l).join('\n');
   if (!/<!-- gyre:start -->\n[\s\S]*?    <!-- gyre:end -->/.test(html)) throw new Error('gyre markers not found');
   fs.writeFileSync(FILE, html.replace(/(<!-- gyre:start -->\n)[\s\S]*?(    <!-- gyre:end -->)/, (_, a, b) => a + out + '\n' + b));
-  console.log(`wrote ${bands.length} bands and ${glyphs.length} letters; smallest margin to the sheet edge ${margin.toFixed(0)}px; steepest letter ${steepest.toFixed(0)}° from level; smallest letter ${smallest.toFixed(1)}px`);
+  console.log(`wrote ${bands.length} bands and ${glyphs.length} letters; smallest margin to the sheet edge ${margin.toFixed(0)}px; poem: steepest letter ${steepest.toFixed(0)}° from level, smallest ${smallest.toFixed(1)}px; title: ${titleFrom.toFixed(0)}px down to ${titleTo.toFixed(0)}px`);
 })();
